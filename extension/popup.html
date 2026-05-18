@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --bg-color: #0A0A0F;
+      --card-bg: rgba(16, 16, 24, 0.75);
+      --border-color: rgba(217, 119, 6, 0.15);
+      --accent: #D97706;
+      --text-color: #E2E8F0;
+      --text-muted: #94A3B8;
+    }
+    
+    body {
+      width: 280px;
+      margin: 0;
+      padding: 16px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+    
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .logo {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #F59E0B);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.2px;
+    }
+    
+    p {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin: 0 0 12px 0;
+    }
+    
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .btn-primary:hover {
+      background: #F59E0B;
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(217, 119, 6, 0.4);
+    }
+    
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    
+    .footer-status {
+      margin-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+    
+    .status-online {
+      color: #10B981;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .status-online::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 4px #10B981;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="logo"></div>
+      <h3>Synapse</h3>
+    </div>
+    
+    <p id="status-desc">Privacy-first local knowledge capture. Spend >20s on this tab to remember it automatically.</p>
+    
+    <button id="manual-pin" class="btn-primary">
+      📍 Remember Page Now
+    </button>
+    
+    <div class="footer-status">
+      <span>Daemon: <span id="daemon-status" class="status-online">Online</span></span>
+      <span>v1.0.0</span>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

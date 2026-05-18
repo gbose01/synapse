@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synapse // Personal Memory Graph</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0A0A0F;
+      --card-bg: rgba(16, 16, 24, 0.75);
+      --border-color: rgba(217, 119, 6, 0.15);
+      --accent: #D97706;
+      --accent-glow: rgba(217, 119, 6, 0.4);
+      --text-color: #E2E8F0;
+      --text-muted: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Subtle background radial cosmic glow */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, rgba(217, 119, 6, 0.03) 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* SVG graph container */
+    #graph-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+    }
+    
+    #graph-svg:active {
+      cursor: grabbing;
+    }
+
+    /* ─── TOP CONTROL HUB ─── */
+    .control-dock {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 99px;
+      padding: 8px 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .dock-brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      display: inline-block;
+    }
+
+    .dock-stat {
+      font-size: 12px;
+      color: var(--text-muted);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      padding-left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-stat strong {
+      color: var(--text-color);
+      font-weight: 600;
+    }
+
+    /* ─── DETAIL INSPECTOR DRAWER ─── */
+    .inspector-card {
+      position: absolute;
+      bottom: 32px;
+      left: 32px;
+      width: 360px;
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      z-index: 10;
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .inspector-card.collapsed {
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .inspector-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .inspector-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      color: var(--text-color);
+    }
+
+    .inspector-url {
+      font-size: 11px;
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+      display: inline-block;
+      margin-bottom: 16px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .inspector-url:hover {
+      color: #F59E0B;
+    }
+
+    .inspector-snippet {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .inspector-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .action-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn:hover {
+      background: #F59E0B;
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* Simple Legend */
+    .graph-legend {
+      position: absolute;
+      bottom: 32px;
+      right: 32px;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 12px 16px;
+      z-index: 10;
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-color {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- D3 force canvas -->
+  <svg id="graph-svg"></svg>
+
+  <!-- Top Control Hub -->
+  <div class="control-dock">
+    <div class="dock-brand">
+      <span class="status-dot"></span>
+      Synapse Memory Graph
+    </div>
+    <div class="dock-stat">
+      Nodes: <strong id="stat-nodes">0</strong>
+    </div>
+    <div class="dock-stat">
+      Semantic Edges: <strong id="stat-edges">0</strong>
+    </div>
+  </div>
+
+  <!-- Slide-up Drawer Info Inspector -->
+  <div id="inspector" class="inspector-card collapsed">
+    <div class="inspector-eyebrow">Semantic Node Selected</div>
+    <h2 id="inspect-title" class="inspector-title">Title of the article</h2>
+    <a id="inspect-url" href="#" target="_blank" class="inspector-url">https://google.com</a>
+    <p id="inspect-snippet" class="inspector-snippet">Lorem ipsum description snippet...</p>
+    <div class="inspector-footer">
+      <a id="inspect-visit-btn" href="#" target="_blank" class="action-btn">
+        🚀 Visit Source
+      </a>
+      <span style="font-size: 10px; color: var(--text-muted);" id="inspect-time">Just now</span>
+    </div>
+  </div>
+
+  <!-- Simple Legend -->
+  <div class="graph-legend">
+    <div class="legend-item">
+      <span class="legend-color" style="background: #D97706; box-shadow: 0 0 8px #D97706;"></span>
+      <span>Active Focus</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-color" style="background: rgba(255,255,255,0.3)"></span>
+      <span>High Similarity (Link weight >= 0.75)</span>
+    </div>
+  </div>
+
+  <!-- Load D3.js and the mapping driver script -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="/static/js/graph.js"></script>
+</body>
+</html>
